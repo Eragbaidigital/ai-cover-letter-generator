@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getResetTimestamp } from '@/utils/creditManager';
 
 interface TimeRemaining {
   hours: number;
@@ -9,9 +10,15 @@ interface TimeRemaining {
 
 export const useCountdown = (): TimeRemaining => {
   const calculateTimeRemaining = (): TimeRemaining => {
-    const now = new Date();
-    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const diff = tomorrow.getTime() - now.getTime();
+    const resetTimestamp = getResetTimestamp();
+    
+    if (!resetTimestamp) {
+      // No credits used yet, show 24:00:00
+      return { hours: 24, minutes: 0, seconds: 0, formatted: '24:00:00' };
+    }
+    
+    const now = Date.now();
+    const diff = Math.max(0, resetTimestamp - now);
     
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
