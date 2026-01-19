@@ -4,15 +4,15 @@ import { cn } from '@/lib/utils';
 import { FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
 interface CreditBadgeProps {
-  creditsRemaining: number;
+  creditsUsed: number;
   animate?: boolean;
   className?: string;
 }
 
-export const CreditBadge = ({ creditsRemaining, animate = false, className }: CreditBadgeProps) => {
+export const CreditBadge = ({ creditsUsed, animate = false, className }: CreditBadgeProps) => {
   const getColorClasses = () => {
-    if (creditsRemaining === 0) return 'bg-destructive/10 text-destructive border-destructive/30';
-    if (creditsRemaining <= 2) return 'bg-warning/10 text-warning border-warning/30';
+    if (creditsUsed >= FREE_CREDITS_PER_DAY) return 'bg-destructive/10 text-destructive border-destructive/30';
+    if (creditsUsed >= 3) return 'bg-warning/10 text-warning border-warning/30';
     return 'bg-success/10 text-success border-success/30';
   };
 
@@ -27,7 +27,7 @@ export const CreditBadge = ({ creditsRemaining, animate = false, className }: Cr
       transition={{ duration: 0.3 }}
     >
       <Zap className="w-4 h-4" />
-      <span>Credits: {creditsRemaining}/{FREE_CREDITS_PER_DAY}</span>
+      <span>Credits: {creditsUsed}/{FREE_CREDITS_PER_DAY}</span>
     </motion.div>
   );
 };

@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { Loader2, Sparkles, RotateCcw, Trash2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
 interface GenerateButtonProps {
   isLoading: boolean;
   hasGenerated: boolean;
   canGenerate: boolean;
-  creditsRemaining: number;
+  creditsUsed: number;
   onGenerate: () => void;
   onRegenerate: () => void;
   onClear: () => void;
@@ -16,12 +17,12 @@ export const GenerateButton = ({
   isLoading,
   hasGenerated,
   canGenerate,
-  creditsRemaining,
+  creditsUsed,
   onGenerate,
   onRegenerate,
   onClear,
 }: GenerateButtonProps) => {
-  const noCredits = creditsRemaining === 0;
+  const noCredits = creditsUsed >= FREE_CREDITS_PER_DAY;
 
   if (noCredits) {
     return (
@@ -38,7 +39,7 @@ export const GenerateButton = ({
           No Credits Remaining
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          Your credits reset at midnight. Come back tomorrow for 5 more free generations! 💜
+          Your credits reset in 24 hours. Come back tomorrow for 5 more free generations! 💜
         </p>
       </motion.div>
     );

@@ -17,7 +17,8 @@ import LoadingSkeleton from '@/components/LoadingSkeleton';
 import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
 import TipModal from '@/components/TipModal';
-import { getCreditStatus, useCredit, CreditStatus } from '@/utils/creditManager';
+import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
+import { getCreditStatus, useCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
 const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
 
@@ -27,6 +28,7 @@ const Index = () => {
   // Credit system state
   const [creditStatus, setCreditStatus] = useState<CreditStatus>(() => getCreditStatus());
   const [creditAnimating, setCreditAnimating] = useState(false);
+  const [showCreditsExhausted, setShowCreditsExhausted] = useState(false);
   
   // Form state
   const [file, setFile] = useState<File | null>(null);
@@ -69,12 +71,8 @@ const Index = () => {
   // Mock generation function (replace with actual n8n webhook call)
   const generateCoverLetter = async () => {
     // Check credits first
-    if (creditStatus.creditsRemaining === 0) {
-      toast({
-        title: 'No Credits Remaining',
-        description: 'Your credits reset at midnight. Come back tomorrow!',
-        variant: 'destructive',
-      });
+    if (creditStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
+      setShowCreditsExhausted(true);
       return;
     }
 
@@ -93,16 +91,19 @@ const Index = () => {
       // Use credit
       const creditUsed = useCredit();
       if (!creditUsed) {
-        toast({
-          title: 'No Credits Remaining',
-          description: 'Your credits reset at midnight. Come back tomorrow!',
-          variant: 'destructive',
-        });
+        setShowCreditsExhausted(true);
         return;
       }
       setCreditAnimating(true);
       setTimeout(() => setCreditAnimating(false), 500);
       refreshCredits();
+      
+      // Check if this was the last credit
+      const newStatus = getCreditStatus();
+      if (newStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
+        // Will show dialog after generation completes
+        setTimeout(() => setShowCreditsExhausted(true), 3000);
+      }
 
       // Simulate API call delay
       await new Promise(resolve => setTimeout(resolve, 2500));
@@ -207,9 +208,15 @@ Best regards,
       {/* Tip Modal */}
       <TipModal isOpen={showTipModal} onClose={() => setShowTipModal(false)} />
 
+      {/* Credits Exhausted Dialog */}
+      <CreditsExhaustedDialog 
+        isOpen={showCreditsExhausted} 
+        onClose={() => setShowCreditsExhausted(false)} 
+      />
+
       {/* Header */}
       <Header
-        creditsRemaining={creditStatus.creditsRemaining}
+        creditsUsed={creditStatus.creditsUsed}
         creditAnimating={creditAnimating}
         onTipClick={() => setShowTipModal(true)}
       />
@@ -277,7 +284,7 @@ Best regards,
                     isLoading={isLoading}
                     hasGenerated={hasGenerated}
                     canGenerate={canGenerate}
-                    creditsRemaining={creditStatus.creditsRemaining}
+                    creditsUsed={creditStatus.creditsUsed}
                     onGenerate={generateCoverLetter}
                     onRegenerate={handleRegenerate}
                     onClear={handleClear}
