@@ -243,16 +243,8 @@ Best regards,
                   Create Your Cover Letter
                 </h2>
                 
-                {/* File Upload */}
-                <FileUpload
-                  file={file}
-                  onFileChange={setFile}
-                  error={fileError}
-                  onError={setFileError}
-                />
-                
                 {/* Full Name */}
-                <div className="mt-4">
+                <div>
                   <Label htmlFor="fullName" className="text-sm font-medium flex items-center gap-1">
                     <User className="w-4 h-4 text-muted-foreground" />
                     Full Name <span className="text-destructive">*</span>
@@ -300,6 +292,16 @@ Best regards,
                       className="h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
+                </div>
+
+                {/* File Upload */}
+                <div className="mt-4">
+                  <FileUpload
+                    file={file}
+                    onFileChange={setFile}
+                    error={fileError}
+                    onError={setFileError}
+                  />
                 </div>
                 
                 {/* Job Description */}
