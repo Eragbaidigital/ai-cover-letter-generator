@@ -126,27 +126,94 @@ const Index = () => {
         throw new Error(`Webhook error: ${response.status}`);
       }
 
-      const data = await response.json();
-      
-      // Extract cover letter from response (handle various field names from n8n)
-      const generatedLetter = data['Cover Letter'] || data.coverLetter || data.cover_letter || '';
-      
-      // Parse HR contacts from response - n8n returns comma-separated strings
-      const contactNames = (data['HR Contact Names'] || '').split(', ').filter(Boolean);
-      const contactEmails = (data['HR Emails'] || '').split(', ').filter(Boolean);
-      const linkedInUrl = data['HR LinkedIn '] || data['HR LinkedIn'] || '';
-      const companyWebsite = data['Company Website'] || '';
-      
-      // Build contacts array from parsed data
-      const contacts: HRContact[] = contactNames.map((name: string, index: number) => ({
-        name,
-        title: 'HR Contact',
-        email: contactEmails[index] || undefined,
-        linkedin: index === 0 ? linkedInUrl : undefined,
-        company: companyName || data.Company || '',
-      }));
+      const rawText = await response.text();
 
-      setCoverLetter(generatedLetter);
+      // n8n sometimes returns oddly-shaped JSON (nested objects, stringified keys, etc.).
+      // Parse defensively and then extract fields by searching recursively.
+      let parsed: unknown = rawText;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        // If it isn't JSON, we keep the raw text (still useful as a cover letter fallback).
+      }
+
+      const normalizeKey = (key: string) => key.trim().toLowerCase();
+
+      const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+        typeof v === 'object' && v !== null && !Array.isArray(v);
+
+      const flattenEntries = (input: unknown) => {
+        const out: Array<[string, unknown]> = [];
+        const visit = (node: unknown) => {
+          if (Array.isArray(node)) {
+            node.forEach(visit);
+            return;
+          }
+          if (!isPlainObject(node)) return;
+          for (const [k, v] of Object.entries(node)) {
+            out.push([k, v]);
+            visit(v);
+          }
+        };
+        visit(input);
+        return out;
+      };
+
+      const entries = flattenEntries(parsed);
+
+      const getStringByKeys = (keys: string[]) => {
+        for (const wanted of keys) {
+          const wantedNorm = normalizeKey(wanted);
+          for (const [k, v] of entries) {
+            if (normalizeKey(k) === wantedNorm && typeof v === 'string' && v.trim()) {
+              return v.trim();
+            }
+          }
+        }
+        return '';
+      };
+
+      const splitCsv = (value: string) =>
+        value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+      // Prefer the inner "Cover Letter" field if present (this is what your workflow shows).
+      const generatedLetter =
+        getStringByKeys(['Cover Letter']) ||
+        getStringByKeys(['coverLetter', 'cover_letter']) ||
+        (typeof parsed === 'string' ? parsed.trim() : '');
+
+      const contactNames = splitCsv(
+        getStringByKeys(['HR Contact Names', 'hrContactNames', 'hr_contact_names'])
+      );
+      const contactEmails = splitCsv(getStringByKeys(['HR Emails', 'hrEmails', 'hr_emails']));
+      const linkedInUrls = splitCsv(
+        getStringByKeys(['HR LinkedIn', 'HR LinkedIn ', 'hrLinkedIn', 'hr_linkedin'])
+      );
+
+      const companyFromResponse = getStringByKeys(['Company', 'companyName', 'company']);
+      const companyForContacts = companyName || companyFromResponse || '';
+
+      const maxLen = Math.max(contactNames.length, contactEmails.length, linkedInUrls.length);
+      const contacts: HRContact[] = Array.from({ length: maxLen }, (_, index) => {
+        const email = contactEmails[index];
+        const name = contactNames[index] || (email ? email.split('@')[0] : 'HR Contact');
+        return {
+          name,
+          title: 'HR Contact',
+          email: email || undefined,
+          linkedin: linkedInUrls[index] || undefined,
+          company: companyForContacts,
+        };
+      }).filter((c) => c.email || c.linkedin || c.name);
+
+      // Fallback: if we still couldn't find the cover letter, show something rather than a blank output.
+      const coverLetterForUI =
+        generatedLetter || (typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2));
+
+      setCoverLetter(coverLetterForUI);
       setHrContacts(contacts);
       setHasGenerated(true);
       setShowConfetti(true);
