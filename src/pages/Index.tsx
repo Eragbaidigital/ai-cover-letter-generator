@@ -128,9 +128,23 @@ const Index = () => {
 
       const data = await response.json();
       
-      // Extract cover letter and HR contacts from response
-      const generatedLetter = data.coverLetter || data.cover_letter || '';
-      const contacts: HRContact[] = data.hrContacts || data.hr_contacts || [];
+      // Extract cover letter from response (handle various field names from n8n)
+      const generatedLetter = data['Cover Letter'] || data.coverLetter || data.cover_letter || '';
+      
+      // Parse HR contacts from response - n8n returns comma-separated strings
+      const contactNames = (data['HR Contact Names'] || '').split(', ').filter(Boolean);
+      const contactEmails = (data['HR Emails'] || '').split(', ').filter(Boolean);
+      const linkedInUrl = data['HR LinkedIn '] || data['HR LinkedIn'] || '';
+      const companyWebsite = data['Company Website'] || '';
+      
+      // Build contacts array from parsed data
+      const contacts: HRContact[] = contactNames.map((name: string, index: number) => ({
+        name,
+        title: 'HR Contact',
+        email: contactEmails[index] || undefined,
+        linkedin: index === 0 ? linkedInUrl : undefined,
+        company: companyName || data.Company || '',
+      }));
 
       setCoverLetter(generatedLetter);
       setHrContacts(contacts);
