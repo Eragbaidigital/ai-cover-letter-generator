@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import ReactConfetti from 'react-confetti';
 import { Building } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -18,7 +17,6 @@ import LoadingSkeleton from '@/components/LoadingSkeleton';
 import HowItWorks from '@/components/HowItWorks';
 import FAQSection from '@/components/FAQSection';
 import Footer from '@/components/Footer';
-import PricingModal from '@/components/PricingModal';
 import { getCreditStatus, useCredit, CreditStatus } from '@/utils/creditManager';
 
 const Index = () => {
@@ -41,7 +39,6 @@ const Index = () => {
   const [hrContacts, setHrContacts] = useState<HRContact[]>([]);
   
   // UI state
-  const [showPricing, setShowPricing] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   
   // Window size for confetti
@@ -69,8 +66,12 @@ const Index = () => {
   // Mock generation function (replace with actual n8n webhook call)
   const generateCoverLetter = async () => {
     // Check credits first
-    if (!creditStatus.isPro && creditStatus.creditsRemaining === 0) {
-      setShowPricing(true);
+    if (creditStatus.creditsRemaining === 0) {
+      toast({
+        title: 'No Credits Remaining',
+        description: 'Your credits reset at midnight. Come back tomorrow!',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -87,16 +88,18 @@ const Index = () => {
 
     try {
       // Use credit
-      if (!creditStatus.isPro) {
-        const creditUsed = useCredit();
-        if (!creditUsed) {
-          setShowPricing(true);
-          return;
-        }
-        setCreditAnimating(true);
-        setTimeout(() => setCreditAnimating(false), 500);
-        refreshCredits();
+      const creditUsed = useCredit();
+      if (!creditUsed) {
+        toast({
+          title: 'No Credits Remaining',
+          description: 'Your credits reset at midnight. Come back tomorrow!',
+          variant: 'destructive',
+        });
+        return;
       }
+      setCreditAnimating(true);
+      setTimeout(() => setCreditAnimating(false), 500);
+      refreshCredits();
 
       // Simulate API call delay
       await new Promise(resolve => setTimeout(resolve, 2500));
@@ -184,10 +187,6 @@ Best regards,
     });
   };
 
-  const handleUpgradeSuccess = () => {
-    refreshCredits();
-  };
-
   return (
     <div className="min-h-screen flex flex-col">
       {/* Confetti */}
@@ -202,19 +201,9 @@ Best regards,
         />
       )}
 
-      {/* Pricing Modal */}
-      <PricingModal
-        isOpen={showPricing}
-        onClose={() => setShowPricing(false)}
-        onSuccess={handleUpgradeSuccess}
-      />
-
       {/* Header */}
       <Header
         creditsRemaining={creditStatus.creditsRemaining}
-        isPro={creditStatus.isPro}
-        subscriptionExpires={creditStatus.subscriptionExpires}
-        onUpgradeClick={() => setShowPricing(true)}
         creditAnimating={creditAnimating}
       />
 
@@ -222,9 +211,9 @@ Best regards,
       <HeroSection />
 
       {/* Main Content */}
-      <main className="flex-1 py-12">
+      <main className="flex-1 py-8 md:py-12">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 max-w-6xl mx-auto">
             {/* Input Form */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -272,7 +261,7 @@ Best regards,
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
                     placeholder="Paste the full job description here..."
-                    className="mt-2 min-h-[200px] bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    className="mt-2 min-h-[180px] bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
                     Include all requirements and responsibilities for best results
@@ -286,11 +275,9 @@ Best regards,
                     hasGenerated={hasGenerated}
                     canGenerate={canGenerate}
                     creditsRemaining={creditStatus.creditsRemaining}
-                    isPro={creditStatus.isPro}
                     onGenerate={generateCoverLetter}
                     onRegenerate={handleRegenerate}
                     onClear={handleClear}
-                    onUpgradeClick={() => setShowPricing(true)}
                   />
                 </div>
               </div>
@@ -307,13 +294,16 @@ Best regards,
                 <LoadingSkeleton />
               ) : (
                 <>
-                  <CoverLetterOutput
-                    content={coverLetter}
-                    isVisible={hasGenerated}
-                  />
-                  
+                  {/* HR Contacts - Show at top */}
                   <HRContactsOutput
                     contacts={hrContacts}
+                    isVisible={hasGenerated}
+                    companyName={companyName}
+                  />
+                  
+                  {/* Cover Letter Output */}
+                  <CoverLetterOutput
+                    content={coverLetter}
                     isVisible={hasGenerated}
                   />
                   
