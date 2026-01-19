@@ -6,11 +6,13 @@ import { CreditBadge } from './CreditBadge';
 interface HeaderProps {
   creditsRemaining: number;
   creditAnimating: boolean;
+  onTipClick: () => void;
 }
 
 export const Header = ({
   creditsRemaining,
   creditAnimating,
+  onTipClick,
 }: HeaderProps) => {
   return (
     <motion.header
@@ -47,7 +49,7 @@ export const Header = ({
             variant="outline"
             size="sm"
             className="gap-2 border-primary/30 hover:bg-primary/10 hover:border-primary/50"
-            onClick={() => window.open('https://buymeacoffee.com', '_blank')}
+            onClick={onTipClick}
           >
             <Coffee className="w-4 h-4 text-primary" />
             <span className="hidden sm:inline">Tip Me</span>
