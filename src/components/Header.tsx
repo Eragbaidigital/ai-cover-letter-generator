@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { FileText, Heart } from 'lucide-react';
+import { FileText, Coffee } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { CreditBadge } from './CreditBadge';
 
 interface HeaderProps {
@@ -37,12 +38,21 @@ export const Header = ({
           />
         </div>
         
-        {/* Right - Made with love badge */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="hidden sm:inline">Made with</span>
-          <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-          <span className="hidden sm:inline">for job seekers</span>
-        </div>
+        {/* Right - Tip Me Button */}
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Button 
+            variant="outline"
+            size="sm"
+            className="gap-2 border-primary/30 hover:bg-primary/10 hover:border-primary/50"
+            onClick={() => window.open('https://buymeacoffee.com', '_blank')}
+          >
+            <Coffee className="w-4 h-4 text-primary" />
+            <span className="hidden sm:inline">Tip Me</span>
+          </Button>
+        </motion.div>
       </div>
       
       {/* Mobile Credits Badge */}

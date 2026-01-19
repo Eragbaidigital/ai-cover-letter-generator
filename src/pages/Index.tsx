@@ -19,6 +19,8 @@ import FAQSection from '@/components/FAQSection';
 import Footer from '@/components/Footer';
 import { getCreditStatus, useCredit, CreditStatus } from '@/utils/creditManager';
 
+const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
+
 const Index = () => {
   const { toast } = useToast();
   
