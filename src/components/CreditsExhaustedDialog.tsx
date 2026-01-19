@@ -1,0 +1,51 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Clock, Zap } from 'lucide-react';
+
+interface CreditsExhaustedDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const CreditsExhaustedDialog = ({ isOpen, onClose }: CreditsExhaustedDialogProps) => {
+  return (
+    <AlertDialog open={isOpen} onOpenChange={onClose}>
+      <AlertDialogContent className="max-w-md">
+        <AlertDialogHeader>
+          <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+            <Zap className="w-8 h-8 text-destructive" />
+          </div>
+          <AlertDialogTitle className="text-center text-xl">
+            All Credits Used! 
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-center space-y-3">
+            <p>
+              You've used all 5 of your free daily credits.
+            </p>
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <Clock className="w-4 h-4" />
+              <span>Credits reset automatically in 24 hours</span>
+            </div>
+            <p className="text-sm">
+              Come back tomorrow for 5 more free cover letter generations!
+            </p>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="sm:justify-center">
+          <AlertDialogAction onClick={onClose} className="min-w-[120px]">
+            Got it!
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
+
+export default CreditsExhaustedDialog;

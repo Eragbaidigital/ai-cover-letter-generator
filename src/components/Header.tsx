@@ -4,13 +4,13 @@ import { Button } from '@/components/ui/button';
 import { CreditBadge } from './CreditBadge';
 
 interface HeaderProps {
-  creditsRemaining: number;
+  creditsUsed: number;
   creditAnimating: boolean;
   onTipClick: () => void;
 }
 
 export const Header = ({
-  creditsRemaining,
+  creditsUsed,
   creditAnimating,
   onTipClick,
 }: HeaderProps) => {
@@ -35,7 +35,7 @@ export const Header = ({
         {/* Center - Credits */}
         <div className="hidden md:flex items-center gap-3">
           <CreditBadge 
-            creditsRemaining={creditsRemaining} 
+            creditsUsed={creditsUsed} 
             animate={creditAnimating}
           />
         </div>
@@ -60,7 +60,7 @@ export const Header = ({
       {/* Mobile Credits Badge */}
       <div className="md:hidden px-4 pb-3">
         <CreditBadge 
-          creditsRemaining={creditsRemaining} 
+          creditsUsed={creditsUsed} 
           animate={creditAnimating}
           className="w-full justify-center"
         />
