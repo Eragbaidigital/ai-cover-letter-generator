@@ -220,16 +220,15 @@ Best regards,
       {/* Main Content */}
       <main className="flex-1 py-8 md:py-12">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
             {/* Input Form */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="space-y-6"
             >
-              <div className="glass-card rounded-2xl p-6 shadow-xl">
-                <h2 className="text-2xl font-bold mb-6 gradient-text">
+              <div className="glass-card rounded-2xl p-6 shadow-xl h-full">
+                <h2 className="text-xl font-bold mb-4 gradient-text">
                   Create Your Cover Letter
                 </h2>
                 
@@ -242,7 +241,7 @@ Best regards,
                 />
                 
                 {/* Company Name */}
-                <div className="mt-6">
+                <div className="mt-4">
                   <Label htmlFor="companyName" className="text-sm font-medium">
                     Company Name <span className="text-muted-foreground">(optional)</span>
                   </Label>
@@ -252,14 +251,14 @@ Best regards,
                       id="companyName"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="e.g., Google, Microsoft, Apple..."
-                      className="pl-10 h-12 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      placeholder="e.g., Google, Microsoft..."
+                      className="pl-10 h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
                 </div>
                 
                 {/* Job Description */}
-                <div className="mt-6">
+                <div className="mt-4">
                   <Label htmlFor="jobDescription" className="text-sm font-medium">
                     Job Description <span className="text-destructive">*</span>
                   </Label>
@@ -268,15 +267,12 @@ Best regards,
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
                     placeholder="Paste the full job description here..."
-                    className="mt-2 min-h-[180px] bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    className="mt-2 min-h-[140px] bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
                   />
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Include all requirements and responsibilities for best results
-                  </p>
                 </div>
                 
                 {/* Generate Button */}
-                <div className="mt-6">
+                <div className="mt-4">
                   <GenerateButton
                     isLoading={isLoading}
                     hasGenerated={hasGenerated}
@@ -290,66 +286,67 @@ Best regards,
               </div>
             </motion.div>
             
-            {/* Output Section */}
+            {/* Cover Letter Output - Middle */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              {isLoading ? (
+                <div className="glass-card rounded-2xl p-6 h-full animate-pulse">
+                  <div className="h-6 bg-muted rounded w-1/2 mb-4"></div>
+                  <div className="space-y-3">
+                    <div className="h-4 bg-muted rounded w-full"></div>
+                    <div className="h-4 bg-muted rounded w-5/6"></div>
+                    <div className="h-4 bg-muted rounded w-4/5"></div>
+                  </div>
+                </div>
+              ) : hasGenerated ? (
+                <CoverLetterOutput
+                  content={coverLetter}
+                  isVisible={hasGenerated}
+                />
+              ) : (
+                <div className="glass-card rounded-2xl p-6 h-full flex flex-col items-center justify-center text-center">
+                  <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+                    >
+                      <svg
+                        className="w-8 h-8 text-muted-foreground"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                    </motion.div>
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">Ready to Write</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Fill out the form on the left and your tailored cover letter will appear here.
+                  </p>
+                </div>
+              )}
+            </motion.div>
+            
+            {/* HR Contacts - Right */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="space-y-6"
             >
-              {isLoading ? (
-                <LoadingSkeleton />
-              ) : (
-                <>
-                  {/* HR Contacts - Show at top */}
-                  <HRContactsOutput
-                    contacts={hrContacts}
-                    isVisible={hasGenerated}
-                    companyName={companyName}
-                  />
-                  
-                  {!hasGenerated && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="glass-card rounded-2xl p-8 text-center"
-                    >
-                      <div className="w-20 h-20 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-4">
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                        >
-                          <svg
-                            className="w-10 h-10 text-muted-foreground"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={1.5}
-                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                            />
-                          </svg>
-                        </motion.div>
-                      </div>
-                      <h3 className="text-xl font-semibold mb-2">Your Cover Letter Will Appear Here</h3>
-                      <p className="text-muted-foreground">
-                        Upload your resume and paste a job description to get started
-                      </p>
-                    </motion.div>
-                  )}
-
-                  {/* Cover Letter Output - shown below after generation */}
-                  {hasGenerated && (
-                    <CoverLetterOutput
-                      content={coverLetter}
-                      isVisible={hasGenerated}
-                    />
-                  )}
-                </>
-              )}
+              <HRContactsOutput
+                contacts={hrContacts}
+                isVisible={hasGenerated}
+                companyName={companyName}
+              />
             </motion.div>
           </div>
         </div>
