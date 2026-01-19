@@ -20,7 +20,7 @@ import TipModal from '@/components/TipModal';
 import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
 import { getCreditStatus, useCredit, refundCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
-const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook-test/461feb0c-2d1d-4bd0-86d4-091a20748177';
+const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
 
 const Index = () => {
   const { toast } = useToast();
