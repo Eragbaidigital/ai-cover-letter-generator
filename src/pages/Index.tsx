@@ -18,7 +18,7 @@ import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
 import TipModal from '@/components/TipModal';
 import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
-import { getCreditStatus, useCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
+import { getCreditStatus, useCredit, refundCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
 const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook-test/461feb0c-2d1d-4bd0-86d4-091a20748177';
 
@@ -144,9 +144,12 @@ const Index = () => {
       });
     } catch (error) {
       console.error('Generation error:', error);
+      // Refund the credit since generation failed
+      refundCredit();
+      refreshCredits();
       toast({
         title: 'Generation Failed',
-        description: 'Something went wrong. Please try again.',
+        description: 'Something went wrong. Please try again. Your credit has been refunded.',
         variant: 'destructive',
       });
     } finally {
