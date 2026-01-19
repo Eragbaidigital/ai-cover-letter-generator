@@ -308,12 +308,6 @@ Best regards,
                     companyName={companyName}
                   />
                   
-                  {/* Cover Letter Output */}
-                  <CoverLetterOutput
-                    content={coverLetter}
-                    isVisible={hasGenerated}
-                  />
-                  
                   {!hasGenerated && (
                     <motion.div
                       initial={{ opacity: 0 }}
@@ -345,6 +339,14 @@ Best regards,
                         Upload your resume and paste a job description to get started
                       </p>
                     </motion.div>
+                  )}
+
+                  {/* Cover Letter Output - shown below after generation */}
+                  {hasGenerated && (
+                    <CoverLetterOutput
+                      content={coverLetter}
+                      isVisible={hasGenerated}
+                    />
                   )}
                 </>
               )}
