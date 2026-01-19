@@ -20,7 +20,7 @@ import TipModal from '@/components/TipModal';
 import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
 import { getCreditStatus, useCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
-const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
+const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook-test/461feb0c-2d1d-4bd0-86d4-091a20748177';
 
 const Index = () => {
   const { toast } = useToast();
@@ -70,7 +70,7 @@ const Index = () => {
     setCreditStatus(getCreditStatus());
   }, []);
 
-  // Mock generation function (replace with actual n8n webhook call)
+  // Generate cover letter via n8n webhook
   const generateCoverLetter = async () => {
     // Check credits first
     if (creditStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
@@ -103,58 +103,37 @@ const Index = () => {
       // Check if this was the last credit
       const newStatus = getCreditStatus();
       if (newStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
-        // Will show dialog after generation completes
         setTimeout(() => setShowCreditsExhausted(true), 3000);
       }
 
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 2500));
+      // Prepare form data for webhook
+      const formData = new FormData();
+      if (file) {
+        formData.append('resume', file);
+      }
+      formData.append('jobDescription', jobDescription);
+      formData.append('companyName', companyName);
+      formData.append('fullName', fullName);
+      formData.append('targetRole', targetRole);
 
-      // Mock response (replace with actual API call)
-      const mockCoverLetter = `Dear Hiring Manager,
+      // Call n8n webhook
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        body: formData,
+      });
 
-I am writing to express my strong interest in the position at ${companyName || 'your company'}. Having reviewed the job description, I am confident that my skills and experience make me an excellent candidate for this role.
+      if (!response.ok) {
+        throw new Error(`Webhook error: ${response.status}`);
+      }
 
-With my background in the industry and proven track record of success, I bring a unique combination of technical expertise and strategic thinking that would be valuable to your team. I am particularly drawn to this opportunity because of the innovative work being done and the chance to contribute to meaningful projects.
+      const data = await response.json();
+      
+      // Extract cover letter and HR contacts from response
+      const generatedLetter = data.coverLetter || data.cover_letter || '';
+      const contacts: HRContact[] = data.hrContacts || data.hr_contacts || [];
 
-Throughout my career, I have demonstrated the ability to:
-• Deliver high-quality results under tight deadlines
-• Collaborate effectively with cross-functional teams
-• Drive process improvements and efficiency gains
-• Adapt quickly to new technologies and methodologies
-
-I am excited about the possibility of bringing my expertise to ${companyName || 'your organization'} and would welcome the opportunity to discuss how I can contribute to your team's success.
-
-Thank you for considering my application. I look forward to hearing from you.
-
-Best regards,
-[Your Name]`;
-
-      const mockContacts: HRContact[] = [
-        {
-          name: 'Sarah Johnson',
-          title: 'Senior HR Manager',
-          email: 'sarah.johnson@company.com',
-          linkedin: 'https://linkedin.com/in/sarahjohnson',
-          company: companyName || 'Target Company',
-        },
-        {
-          name: 'Michael Chen',
-          title: 'Technical Recruiter',
-          email: 'michael.chen@company.com',
-          linkedin: 'https://linkedin.com/in/michaelchen',
-          company: companyName || 'Target Company',
-        },
-        {
-          name: 'Emily Davis',
-          title: 'Talent Acquisition Lead',
-          email: 'emily.davis@company.com',
-          company: companyName || 'Target Company',
-        },
-      ];
-
-      setCoverLetter(mockCoverLetter);
-      setHrContacts(mockContacts);
+      setCoverLetter(generatedLetter);
+      setHrContacts(contacts);
       setHasGenerated(true);
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 5000);
@@ -164,6 +143,7 @@ Best regards,
         description: 'Your personalized cover letter is ready. HR contacts have been found.',
       });
     } catch (error) {
+      console.error('Generation error:', error);
       toast({
         title: 'Generation Failed',
         description: 'Something went wrong. Please try again.',
