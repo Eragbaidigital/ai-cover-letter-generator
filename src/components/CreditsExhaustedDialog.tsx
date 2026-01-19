@@ -8,6 +8,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Clock, Zap } from 'lucide-react';
+import { useCountdown } from '@/hooks/useCountdown';
 
 interface CreditsExhaustedDialogProps {
   isOpen: boolean;
@@ -15,6 +16,8 @@ interface CreditsExhaustedDialogProps {
 }
 
 export const CreditsExhaustedDialog = ({ isOpen, onClose }: CreditsExhaustedDialogProps) => {
+  const { formatted } = useCountdown();
+
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent className="max-w-md">
@@ -29,11 +32,13 @@ export const CreditsExhaustedDialog = ({ isOpen, onClose }: CreditsExhaustedDial
             <p>
               You've used all 5 of your free daily credits.
             </p>
-            <div className="flex items-center justify-center gap-2 text-muted-foreground">
-              <Clock className="w-4 h-4" />
-              <span>Credits reset automatically in 24 hours</span>
+            <div className="flex items-center justify-center gap-2 mt-4">
+              <Clock className="w-5 h-5 text-primary" />
+              <span className="text-lg font-semibold text-foreground">
+                Resets in: {formatted}
+              </span>
             </div>
-            <p className="text-sm">
+            <p className="text-sm mt-2">
               Come back tomorrow for 5 more free cover letter generations!
             </p>
           </AlertDialogDescription>
