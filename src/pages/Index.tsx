@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import ReactConfetti from 'react-confetti';
-import { Building } from 'lucide-react';
+import { Building, User, Briefcase } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -35,6 +35,8 @@ const Index = () => {
   const [fileError, setFileError] = useState<string | null>(null);
   const [jobDescription, setJobDescription] = useState('');
   const [companyName, setCompanyName] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [targetRole, setTargetRole] = useState('');
   
   // Generation state
   const [isLoading, setIsLoading] = useState(false);
@@ -181,6 +183,8 @@ Best regards,
     setFileError(null);
     setJobDescription('');
     setCompanyName('');
+    setFullName('');
+    setTargetRole('');
     setCoverLetter('');
     setHrContacts([]);
     setHasGenerated(false);
@@ -247,19 +251,53 @@ Best regards,
                   onError={setFileError}
                 />
                 
+                {/* Full Name */}
+                <div className="mt-4">
+                  <Label htmlFor="fullName" className="text-sm font-medium flex items-center gap-1">
+                    <User className="w-4 h-4 text-muted-foreground" />
+                    Full Name <span className="text-destructive">*</span>
+                  </Label>
+                  <div className="mt-2">
+                    <Input
+                      id="fullName"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. Jane Doe"
+                      className="h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    />
+                  </div>
+                </div>
+
                 {/* Company Name */}
                 <div className="mt-4">
-                  <Label htmlFor="companyName" className="text-sm font-medium">
-                    Company Name <span className="text-muted-foreground">(optional)</span>
+                  <Label htmlFor="companyName" className="text-sm font-medium flex items-center gap-1">
+                    <Building className="w-4 h-4 text-muted-foreground" />
+                    Company Name
                   </Label>
-                  <div className="mt-2 relative">
-                    <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <div className="mt-2">
                     <Input
                       id="companyName"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="e.g., Google, Microsoft..."
-                      className="pl-10 h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      placeholder="e.g. Google"
+                      className="h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Target Role */}
+                <div className="mt-4">
+                  <Label htmlFor="targetRole" className="text-sm font-medium flex items-center gap-1">
+                    <Briefcase className="w-4 h-4 text-muted-foreground" />
+                    Target Role
+                  </Label>
+                  <div className="mt-2">
+                    <Input
+                      id="targetRole"
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                      placeholder="e.g. Senior Frontend Engineer"
+                      className="h-11 bg-card/50 border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
                 </div>
