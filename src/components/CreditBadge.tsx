@@ -1,19 +1,18 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Infinity as InfinityIcon, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
 
 interface CreditBadgeProps {
   creditsRemaining: number;
-  isPro: boolean;
   animate?: boolean;
   className?: string;
 }
 
-export const CreditBadge = ({ creditsRemaining, isPro, animate = false, className }: CreditBadgeProps) => {
+export const CreditBadge = ({ creditsRemaining, animate = false, className }: CreditBadgeProps) => {
   const getColorClasses = () => {
-    if (isPro) return 'bg-gradient-to-r from-primary to-accent text-white';
     if (creditsRemaining === 0) return 'bg-destructive/10 text-destructive border-destructive/30';
-    if (creditsRemaining === 1) return 'bg-warning/10 text-warning border-warning/30';
+    if (creditsRemaining <= 2) return 'bg-warning/10 text-warning border-warning/30';
     return 'bg-success/10 text-success border-success/30';
   };
 
@@ -27,18 +26,8 @@ export const CreditBadge = ({ creditsRemaining, isPro, animate = false, classNam
       animate={animate ? { scale: [1, 1.1, 1] } : {}}
       transition={{ duration: 0.3 }}
     >
-      {isPro ? (
-        <>
-          <Sparkles className="w-4 h-4" />
-          <span>Pro</span>
-          <InfinityIcon className="w-4 h-4" />
-        </>
-      ) : (
-        <>
-          <Zap className="w-4 h-4" />
-          <span>Credits: {creditsRemaining}/3</span>
-        </>
-      )}
+      <Zap className="w-4 h-4" />
+      <span>Credits: {creditsRemaining}/{FREE_CREDITS_PER_DAY}</span>
     </motion.div>
   );
 };

@@ -5,7 +5,7 @@ const RESET_DATE_KEY = 'lettergen_credits_reset_date';
 const SUBSCRIPTION_STATUS_KEY = 'lettergen_subscription_status';
 const SUBSCRIPTION_EXPIRES_KEY = 'lettergen_subscription_expires';
 
-export const FREE_CREDITS_PER_DAY = 3;
+export const FREE_CREDITS_PER_DAY = 5;
 
 export interface CreditStatus {
   creditsRemaining: number;

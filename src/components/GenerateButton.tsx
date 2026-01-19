@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Loader2, Sparkles, RotateCcw, Trash2, Lock } from 'lucide-react';
+import { Loader2, Sparkles, RotateCcw, Trash2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface GenerateButtonProps {
@@ -7,11 +7,9 @@ interface GenerateButtonProps {
   hasGenerated: boolean;
   canGenerate: boolean;
   creditsRemaining: number;
-  isPro: boolean;
   onGenerate: () => void;
   onRegenerate: () => void;
   onClear: () => void;
-  onUpgradeClick: () => void;
 }
 
 export const GenerateButton = ({
@@ -19,15 +17,13 @@ export const GenerateButton = ({
   hasGenerated,
   canGenerate,
   creditsRemaining,
-  isPro,
   onGenerate,
   onRegenerate,
   onClear,
-  onUpgradeClick,
 }: GenerateButtonProps) => {
-  const showUpgradePrompt = !isPro && creditsRemaining === 0;
+  const noCredits = creditsRemaining === 0;
 
-  if (showUpgradePrompt) {
+  if (noCredits) {
     return (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -38,18 +34,11 @@ export const GenerateButton = ({
           disabled
           className="w-full h-14 text-lg bg-muted text-muted-foreground cursor-not-allowed"
         >
-          <Lock className="w-5 h-5 mr-2" />
+          <Clock className="w-5 h-5 mr-2" />
           No Credits Remaining
         </Button>
-        <Button
-          onClick={onUpgradeClick}
-          className="w-full h-12 bg-gradient-to-r from-primary to-accent text-white hover:opacity-90 transition-opacity animate-pulse-glow"
-        >
-          <Sparkles className="w-5 h-5 mr-2" />
-          Upgrade to Pro - Unlimited Generations
-        </Button>
         <p className="text-center text-sm text-muted-foreground">
-          Your credits reset at midnight. Upgrade for unlimited access!
+          Your credits reset at midnight. Come back tomorrow for 5 more free generations! 💜
         </p>
       </motion.div>
     );
