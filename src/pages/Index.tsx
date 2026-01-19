@@ -15,8 +15,8 @@ import CoverLetterOutput from '@/components/CoverLetterOutput';
 import HRContactsOutput, { HRContact } from '@/components/HRContactsOutput';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import HowItWorks from '@/components/HowItWorks';
-import FAQSection from '@/components/FAQSection';
 import Footer from '@/components/Footer';
+import TipModal from '@/components/TipModal';
 import { getCreditStatus, useCredit, CreditStatus } from '@/utils/creditManager';
 
 const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
@@ -42,6 +42,7 @@ const Index = () => {
   
   // UI state
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showTipModal, setShowTipModal] = useState(false);
   
   // Window size for confetti
   const [windowSize, setWindowSize] = useState({
@@ -203,10 +204,14 @@ Best regards,
         />
       )}
 
+      {/* Tip Modal */}
+      <TipModal isOpen={showTipModal} onClose={() => setShowTipModal(false)} />
+
       {/* Header */}
       <Header
         creditsRemaining={creditStatus.creditsRemaining}
         creditAnimating={creditAnimating}
+        onTipClick={() => setShowTipModal(true)}
       />
 
       {/* Hero Section */}
@@ -350,9 +355,6 @@ Best regards,
 
       {/* How It Works */}
       <HowItWorks />
-
-      {/* FAQ Section */}
-      <FAQSection />
 
       {/* Footer */}
       <Footer />
