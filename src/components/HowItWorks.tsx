@@ -15,12 +15,7 @@ const steps = [
   {
     icon: Sparkles,
     title: 'AI Generation',
-    description: 'Our AI creates your personalized letter',
-  },
-  {
-    icon: Send,
-    title: 'Apply with Confidence',
-    description: 'Get HR contacts and start applying',
+    description: 'Our AI creates your personalized letter & finds HR contacts',
   },
 ];
 
@@ -38,11 +33,11 @@ export const HowItWorks = () => {
             How <span className="gradient-text">LetterGen</span> Works
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Get your personalized cover letter in 4 simple steps
+            Get your personalized cover letter in 3 simple steps
           </p>
         </motion.div>
         
-        <div className="grid md:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {steps.map((step, index) => (
             <motion.div
               key={step.title}

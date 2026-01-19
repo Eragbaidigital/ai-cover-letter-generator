@@ -57,9 +57,9 @@ export const TipModal = ({ isOpen, onClose }: TipModalProps) => {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md mx-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
-            <div className="glass-card rounded-2xl p-6 shadow-2xl border border-border/50">
+            <div className="glass-card rounded-2xl p-6 shadow-2xl border border-border/50 w-full max-w-md relative">
               {/* Close button */}
               <button
                 onClick={onClose}
@@ -106,10 +106,12 @@ export const TipModal = ({ isOpen, onClose }: TipModalProps) => {
                 {/* Wallet Address */}
                 <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
                   <div className="text-xs text-muted-foreground mb-2">Wallet Address</div>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 text-xs break-all font-mono bg-background/50 p-2 rounded-lg">
-                      {WALLET_ADDRESS}
-                    </code>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <code className="block text-xs break-all font-mono bg-background/50 p-3 rounded-lg select-all">
+                        0x34f234535e469a8ffe535db62462949f2e0b81ae
+                      </code>
+                    </div>
                     <Button
                       variant="outline"
                       size="icon"
