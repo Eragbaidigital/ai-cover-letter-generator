@@ -17,6 +17,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const adminSecretKey = Deno.env.get('ADMIN_SECRET_KEY');
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get client IP from headers (Railway/Cloudflare pass this)
@@ -26,7 +27,21 @@ Deno.serve(async (req) => {
 
     console.log(`[check-credits] Request from IP: ${ip}`);
 
-    const { action } = await req.json();
+    const { action, adminKey } = await req.json();
+
+    // Check for admin bypass
+    const isAdmin = adminSecretKey && adminKey && adminKey === adminSecretKey;
+    
+    if (isAdmin) {
+      console.log(`[check-credits] Admin access granted`);
+      return new Response(JSON.stringify({
+        success: true,
+        isAdmin: true,
+        creditsUsed: 0,
+        creditsRemaining: 999,
+        resetTimestamp: null,
+      }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     if (action === 'get') {
       // Get current credit status for this IP
