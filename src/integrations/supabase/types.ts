@@ -14,7 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      credit_usage: {
+        Row: {
+          credits_used: number
+          first_credit_at: string
+          id: string
+          ip_address: string
+          updated_at: string
+        }
+        Insert: {
+          credits_used?: number
+          first_credit_at?: string
+          id?: string
+          ip_address: string
+          updated_at?: string
+        }
+        Update: {
+          credits_used?: number
+          first_credit_at?: string
+          id?: string
+          ip_address?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

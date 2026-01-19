@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FileText, Coffee } from 'lucide-react';
+import { FileText, Heart, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CreditBadge } from './CreditBadge';
 
@@ -40,19 +40,62 @@ export const Header = ({
           />
         </div>
         
-        {/* Right - Tip Me Button */}
+        {/* Right - Tip Me Button with attention-grabbing animation */}
         <motion.div
-          whileHover={{ scale: 1.05 }}
+          whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
+          className="relative"
         >
+          {/* Animated glow ring */}
+          <motion.div
+            className="absolute -inset-1 rounded-full bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 opacity-75 blur-sm"
+            animate={{
+              opacity: [0.5, 0.8, 0.5],
+              scale: [1, 1.05, 1],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          
+          {/* Sparkle effects */}
+          <motion.div
+            className="absolute -top-1 -right-1"
+            animate={{
+              scale: [0.8, 1.2, 0.8],
+              opacity: [0.6, 1, 0.6],
+              rotate: [0, 180, 360],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            <Sparkles className="w-4 h-4 text-yellow-400" />
+          </motion.div>
+          
           <Button 
-            variant="outline"
             size="sm"
-            className="gap-2 border-primary/30 hover:bg-primary/10 hover:border-primary/50"
+            className="relative gap-2 bg-gradient-to-r from-pink-500 via-red-500 to-orange-500 hover:from-pink-600 hover:via-red-600 hover:to-orange-600 text-white border-0 shadow-lg font-semibold px-4"
             onClick={onTipClick}
           >
-            <Coffee className="w-4 h-4 text-primary" />
-            <span className="hidden sm:inline">Tip Me</span>
+            <motion.div
+              animate={{
+                scale: [1, 1.2, 1],
+              }}
+              transition={{
+                duration: 1,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              <Heart className="w-4 h-4 fill-current" />
+            </motion.div>
+            <span className="hidden sm:inline">Support</span>
+            <span className="sm:hidden">❤️</span>
           </Button>
         </motion.div>
       </div>

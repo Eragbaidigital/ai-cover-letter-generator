@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import ReactConfetti from 'react-confetti';
 import { Building, User, Briefcase } from 'lucide-react';
@@ -13,20 +13,20 @@ import FileUpload from '@/components/FileUpload';
 import GenerateButton from '@/components/GenerateButton';
 import CoverLetterOutput from '@/components/CoverLetterOutput';
 import HRContactsOutput, { HRContact } from '@/components/HRContactsOutput';
-import LoadingSkeleton from '@/components/LoadingSkeleton';
 import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
 import TipModal from '@/components/TipModal';
 import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
-import { getCreditStatus, useCredit, refundCredit, CreditStatus, FREE_CREDITS_PER_DAY } from '@/utils/creditManager';
+import { useServerCredits } from '@/hooks/useServerCredits';
 
 const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
+const FREE_CREDITS_PER_DAY = 5;
 
 const Index = () => {
   const { toast } = useToast();
   
-  // Credit system state
-  const [creditStatus, setCreditStatus] = useState<CreditStatus>(() => getCreditStatus());
+  // Server-side credit system
+  const { creditsUsed, creditsRemaining, resetTimestamp, isLoading: creditsLoading, useCredit, refundCredit, refreshCredits } = useServerCredits();
   const [creditAnimating, setCreditAnimating] = useState(false);
   const [showCreditsExhausted, setShowCreditsExhausted] = useState(false);
   
@@ -65,15 +65,10 @@ const Index = () => {
   // Check if form is valid
   const canGenerate = file !== null && jobDescription.trim().length > 0 && !fileError;
 
-  // Refresh credit status
-  const refreshCredits = useCallback(() => {
-    setCreditStatus(getCreditStatus());
-  }, []);
-
   // Generate cover letter via n8n webhook
   const generateCoverLetter = async () => {
     // Check credits first
-    if (creditStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
+    if (creditsRemaining <= 0) {
       setShowCreditsExhausted(true);
       return;
     }
@@ -90,19 +85,18 @@ const Index = () => {
     setIsLoading(true);
 
     try {
-      // Use credit
-      const creditUsed = useCredit();
+      // Use credit via server
+      const creditUsed = await useCredit();
       if (!creditUsed) {
         setShowCreditsExhausted(true);
+        setIsLoading(false);
         return;
       }
       setCreditAnimating(true);
       setTimeout(() => setCreditAnimating(false), 500);
-      refreshCredits();
       
       // Check if this was the last credit
-      const newStatus = getCreditStatus();
-      if (newStatus.creditsUsed >= FREE_CREDITS_PER_DAY) {
+      if (creditsRemaining <= 1) {
         setTimeout(() => setShowCreditsExhausted(true), 3000);
       }
 
@@ -226,8 +220,7 @@ const Index = () => {
     } catch (error) {
       console.error('Generation error:', error);
       // Refund the credit since generation failed
-      refundCredit();
-      refreshCredits();
+      await refundCredit();
       toast({
         title: 'Generation Failed',
         description: 'Something went wrong. Please try again. Your credit has been refunded.',
@@ -284,7 +277,7 @@ const Index = () => {
 
       {/* Header */}
       <Header
-        creditsUsed={creditStatus.creditsUsed}
+        creditsUsed={creditsUsed}
         creditAnimating={creditAnimating}
         onTipClick={() => setShowTipModal(true)}
       />
@@ -385,10 +378,10 @@ const Index = () => {
                 {/* Generate Button */}
                 <div className="mt-4">
                   <GenerateButton
-                    isLoading={isLoading}
+                    isLoading={isLoading || creditsLoading}
                     hasGenerated={hasGenerated}
                     canGenerate={canGenerate}
-                    creditsUsed={creditStatus.creditsUsed}
+                    creditsUsed={creditsUsed}
                     onGenerate={generateCoverLetter}
                     onRegenerate={handleRegenerate}
                     onClear={handleClear}
