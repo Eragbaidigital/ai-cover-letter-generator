@@ -18,6 +18,7 @@ import Footer from '@/components/Footer';
 import TipModal from '@/components/TipModal';
 import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
 import { useServerCredits } from '@/hooks/useServerCredits';
+import GeneratingSpinner from '@/components/GeneratingSpinner';
 
 const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
 const FREE_CREDITS_PER_DAY = 5;
@@ -397,14 +398,7 @@ const Index = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
             >
               {isLoading ? (
-                <div className="glass-card rounded-2xl p-6 h-full animate-pulse">
-                  <div className="h-6 bg-muted rounded w-1/2 mb-4"></div>
-                  <div className="space-y-3">
-                    <div className="h-4 bg-muted rounded w-full"></div>
-                    <div className="h-4 bg-muted rounded w-5/6"></div>
-                    <div className="h-4 bg-muted rounded w-4/5"></div>
-                  </div>
-                </div>
+                <GeneratingSpinner />
               ) : hasGenerated ? (
                 <CoverLetterOutput
                   content={coverLetter}
