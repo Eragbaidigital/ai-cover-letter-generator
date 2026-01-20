@@ -9,6 +9,7 @@ interface GenerateButtonProps {
   hasGenerated: boolean;
   canGenerate: boolean;
   creditsUsed: number;
+  resetTimestamp?: number | null;
   onGenerate: () => void;
   onRegenerate: () => void;
   onClear: () => void;
@@ -19,12 +20,13 @@ export const GenerateButton = ({
   hasGenerated,
   canGenerate,
   creditsUsed,
+  resetTimestamp,
   onGenerate,
   onRegenerate,
   onClear,
 }: GenerateButtonProps) => {
   const noCredits = creditsUsed >= FREE_CREDITS_PER_DAY;
-  const { formatted } = useCountdown();
+  const { formatted } = useCountdown(resetTimestamp);
 
   if (noCredits) {
     return (

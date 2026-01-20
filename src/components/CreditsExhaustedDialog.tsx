@@ -13,10 +13,11 @@ import { useCountdown } from '@/hooks/useCountdown';
 interface CreditsExhaustedDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  resetTimestamp?: number | null;
 }
 
-export const CreditsExhaustedDialog = ({ isOpen, onClose }: CreditsExhaustedDialogProps) => {
-  const { formatted } = useCountdown();
+export const CreditsExhaustedDialog = ({ isOpen, onClose, resetTimestamp }: CreditsExhaustedDialogProps) => {
+  const { formatted } = useCountdown(resetTimestamp);
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>

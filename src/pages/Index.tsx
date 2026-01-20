@@ -274,6 +274,7 @@ const Index = () => {
       <CreditsExhaustedDialog 
         isOpen={showCreditsExhausted} 
         onClose={() => setShowCreditsExhausted(false)} 
+        resetTimestamp={resetTimestamp}
       />
 
       {/* Header */}
@@ -383,6 +384,7 @@ const Index = () => {
                     hasGenerated={hasGenerated}
                     canGenerate={canGenerate}
                     creditsUsed={creditsUsed}
+                    resetTimestamp={resetTimestamp}
                     onGenerate={generateCoverLetter}
                     onRegenerate={handleRegenerate}
                     onClear={handleClear}
