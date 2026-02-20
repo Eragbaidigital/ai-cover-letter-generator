@@ -20,7 +20,7 @@ import CreditsExhaustedDialog from '@/components/CreditsExhaustedDialog';
 import { useServerCredits } from '@/hooks/useServerCredits';
 import GeneratingSpinner from '@/components/GeneratingSpinner';
 
-const WEBHOOK_URL = 'https://eragbaidigital.up.railway.app/webhook/461feb0c-2d1d-4bd0-86d4-091a20748177';
+const WEBHOOK_URL = 'https://n8n.eragbaidigital.tech/webhook/contacts-finder';
 const FREE_CREDITS_PER_DAY = 5;
 
 const Index = () => {
