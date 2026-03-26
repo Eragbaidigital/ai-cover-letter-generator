@@ -1,7 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-
-const FREE_CREDITS_PER_DAY = 5;
+import {
+  FREE_CREDITS_PER_DAY,
+  getCreditStatus as getLocalCreditStatus,
+  refundCredit as refundLocalCredit,
+  useCredit as useLocalCredit,
+} from '@/utils/creditManager';
 
 // Check for admin key in URL params and persist to sessionStorage
 const getAdminKey = (): string | null => {
@@ -43,6 +47,18 @@ export const useServerCredits = () => {
 
   const adminKey = getAdminKey();
 
+  const syncLocalStatus = useCallback(() => {
+    const localStatus = getLocalCreditStatus();
+
+    setStatus({
+      creditsUsed: localStatus.creditsUsed,
+      creditsRemaining: localStatus.creditsRemaining,
+      resetTimestamp: localStatus.resetTimestamp,
+      isLoading: false,
+      isAdmin: false,
+    });
+  }, []);
+
   const fetchCredits = useCallback(async () => {
     try {
       const { data, error } = await supabase.functions.invoke('check-credits', {
@@ -51,6 +67,7 @@ export const useServerCredits = () => {
 
       if (error) {
         console.error('[useServerCredits] Error fetching credits:', error);
+        syncLocalStatus();
         return;
       }
 
@@ -63,9 +80,9 @@ export const useServerCredits = () => {
       });
     } catch (err) {
       console.error('[useServerCredits] Fetch error:', err);
-      setStatus((prev) => ({ ...prev, isLoading: false }));
+      syncLocalStatus();
     }
-  }, [adminKey]);
+  }, [adminKey, syncLocalStatus]);
 
   const useCredit = useCallback(async (): Promise<boolean> => {
     try {
@@ -75,7 +92,9 @@ export const useServerCredits = () => {
 
       if (error) {
         console.error('[useServerCredits] Error using credit:', error);
-        return false;
+        const usedLocalCredit = useLocalCredit();
+        syncLocalStatus();
+        return usedLocalCredit;
       }
 
       if (data.success) {
@@ -100,9 +119,11 @@ export const useServerCredits = () => {
       return false;
     } catch (err) {
       console.error('[useServerCredits] Use credit error:', err);
-      return false;
+      const usedLocalCredit = useLocalCredit();
+      syncLocalStatus();
+      return usedLocalCredit;
     }
-  }, [adminKey]);
+  }, [adminKey, syncLocalStatus]);
 
   const refundCredit = useCallback(async () => {
     try {
@@ -112,6 +133,8 @@ export const useServerCredits = () => {
 
       if (error) {
         console.error('[useServerCredits] Error refunding credit:', error);
+        refundLocalCredit();
+        syncLocalStatus();
         return;
       }
 
@@ -124,8 +147,10 @@ export const useServerCredits = () => {
       }
     } catch (err) {
       console.error('[useServerCredits] Refund error:', err);
+      refundLocalCredit();
+      syncLocalStatus();
     }
-  }, [adminKey]);
+  }, [adminKey, syncLocalStatus]);
 
   useEffect(() => {
     fetchCredits();

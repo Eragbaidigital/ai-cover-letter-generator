@@ -6,6 +6,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 
 interface GenerateButtonProps {
   isLoading: boolean;
+  isCheckingCredits?: boolean;
   hasGenerated: boolean;
   canGenerate: boolean;
   creditsUsed: number;
@@ -17,6 +18,7 @@ interface GenerateButtonProps {
 
 export const GenerateButton = ({
   isLoading,
+  isCheckingCredits = false,
   hasGenerated,
   canGenerate,
   creditsUsed,
@@ -27,6 +29,7 @@ export const GenerateButton = ({
 }: GenerateButtonProps) => {
   const noCredits = creditsUsed >= FREE_CREDITS_PER_DAY;
   const { formatted } = useCountdown(resetTimestamp);
+  const isBusy = isLoading || isCheckingCredits;
 
   if (noCredits) {
     return (
@@ -58,7 +61,7 @@ export const GenerateButton = ({
       >
         <Button
           onClick={onRegenerate}
-          disabled={isLoading || !canGenerate}
+          disabled={isBusy || !canGenerate}
           className="flex-1 h-14 text-lg bg-gradient-to-r from-primary to-accent text-white hover:opacity-90 transition-opacity ripple"
         >
           {isLoading ? (
@@ -93,13 +96,18 @@ export const GenerateButton = ({
     >
       <Button
         onClick={onGenerate}
-        disabled={isLoading || !canGenerate}
+        disabled={isBusy || !canGenerate}
         className="w-full h-14 text-lg bg-gradient-to-r from-primary to-accent text-white hover:opacity-90 transition-opacity disabled:opacity-50 ripple"
       >
         {isLoading ? (
           <>
             <Loader2 className="w-5 h-5 mr-2 animate-spin" />
             Generating Your Cover Letter...
+          </>
+        ) : isCheckingCredits ? (
+          <>
+            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+            Checking Availability...
           </>
         ) : (
           <>

@@ -21,13 +21,13 @@ import { useServerCredits } from '@/hooks/useServerCredits';
 import GeneratingSpinner from '@/components/GeneratingSpinner';
 
 const WEBHOOK_URL = 'https://n8n.eragbaidigital.tech/webhook/contacts-finder';
-const FREE_CREDITS_PER_DAY = 5;
+const GENERATION_TIMEOUT_MS = 90_000;
 
 const Index = () => {
   const { toast } = useToast();
   
   // Server-side credit system
-  const { creditsUsed, creditsRemaining, resetTimestamp, isLoading: creditsLoading, useCredit, refundCredit, refreshCredits } = useServerCredits();
+  const { creditsUsed, creditsRemaining, resetTimestamp, isLoading: creditsLoading, useCredit, refundCredit } = useServerCredits();
   const [creditAnimating, setCreditAnimating] = useState(false);
   const [showCreditsExhausted, setShowCreditsExhausted] = useState(false);
   
@@ -84,6 +84,8 @@ const Index = () => {
     }
 
     setIsLoading(true);
+    let requestTimedOut = false;
+    let timeoutId: number | undefined;
 
     try {
       // Use credit via server
@@ -111,10 +113,17 @@ const Index = () => {
       formData.append('fullName', fullName);
       formData.append('targetRole', targetRole);
 
+      const abortController = new AbortController();
+      timeoutId = window.setTimeout(() => {
+        requestTimedOut = true;
+        abortController.abort();
+      }, GENERATION_TIMEOUT_MS);
+
       // Call n8n webhook
       const response = await fetch(WEBHOOK_URL, {
         method: 'POST',
         body: formData,
+        signal: abortController.signal,
       });
 
       if (!response.ok) {
@@ -224,10 +233,15 @@ const Index = () => {
       await refundCredit();
       toast({
         title: 'Generation Failed',
-        description: 'Something went wrong. Please try again. Your credit has been refunded.',
+        description: requestTimedOut
+          ? 'The request took too long and was cancelled. Please try again. Your credit has been refunded.'
+          : 'Something went wrong. Please try again. Your credit has been refunded.',
         variant: 'destructive',
       });
     } finally {
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
       setIsLoading(false);
     }
   };
@@ -380,7 +394,8 @@ const Index = () => {
                 {/* Generate Button */}
                 <div className="mt-4">
                   <GenerateButton
-                    isLoading={isLoading || creditsLoading}
+                    isLoading={isLoading}
+                    isCheckingCredits={creditsLoading}
                     hasGenerated={hasGenerated}
                     canGenerate={canGenerate}
                     creditsUsed={creditsUsed}
